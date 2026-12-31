@@ -38,11 +38,11 @@ pip install -q websocket-client --break-system-packages 2>/dev/null || pip insta
 adb uninstall $P >/dev/null; adb install android/build/outputs/apk/debug/android-debug.apk >> $K 2>&1; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb shell am start -W -n $A >/dev/null; sleep 20; adb shell am force-stop $P; sleep 2; U=$(adb shell stat -c %U /data/data/$P)
 adb shell "mkdir -p /data/data/$P/shared_prefs; cp /data/local/tmp/l.xml $F && chown -R $U:$U /data/data/$P/shared_prefs && chmod 660 $F && restorecon -R /data/data/$P/shared_prefs"
-adb shell pm set-permission-flags $P android.permission.SEND_SMS user-set user-fixed
+adb shell svc wifi disable; adb shell svc data disable; sleep 3; adb shell pm set-permission-flags $P android.permission.SEND_SMS user-set user-fixed
 adb shell am start -W -n $A --es ev gio1 >/dev/null; sleep 40; adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r')
 cat > /tmp/sms.py <<'X'
 import json,sys,time,urllib.request,websocket
-u=json.load(urllib.request.urlopen('http://localhost:9222/json'))[0]['webSocketDebuggerUrl']; w=websocket.create_connection(u,suppress_origin=True,timeout=30); n=0
+u=[x for x in json.load(urllib.request.urlopen('http://localhost:9222/json')) if 'android_asset/index.html' in x['url']][0]['webSocketDebuggerUrl']; w=websocket.create_connection(u,suppress_origin=True,timeout=30); n=0
 def e(x):
     global n; n+=1; w.send(json.dumps({'id':n,'method':'Runtime.evaluate','params':{'expression':x,'returnByValue':True,'awaitPromise':True}}))
     while True:
@@ -56,6 +56,6 @@ else:
     e("(()=>{const m=document.querySelector('#bm');m.value='Kinh moi {tên} an gio ong A';m.oninput();m.onchange()})()"); c('#bs'); time.sleep(int(sys.argv[2])); print('kết quả:',e("[...document.querySelectorAll('#bl .gs')].map(x=>x.textContent).join(', ')"),'|',e("document.querySelector('#bs').textContent"))
 X
 echo "== nhắn tin hàng loạt" >> $K; python3 /tmp/sms.py 1 >> $K 2>&1; shot 5-bi-chan
-adb shell pm clear-permission-flags $P android.permission.SEND_SMS user-set user-fixed; adb shell input keyevent HOME; sleep 2; adb shell pm grant $P android.permission.SEND_SMS; adb shell am start -n $A >/dev/null; sleep 6; shot 6-co-quyen
+adb shell pm clear-permission-flags $P android.permission.SEND_SMS user-set user-fixed; adb shell input keyevent HOME; sleep 2; adb shell pm grant $P android.permission.SEND_SMS; echo "tiến trình: $(adb shell pidof $P)" >> $K; adb shell am start -n $A >/dev/null; sleep 6; shot 6-co-quyen; adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d "\r")
 python3 /tmp/sms.py 2 15 >> $K 2>&1; shot 7-da-gui; echo "hộp tin đã gửi của máy:" >> $K; adb shell content query --uri content://sms --projection address:body:type >> $K 2>&1
 adb logcat -d | grep -E "AndroidRuntime.*(FATAL|Exception|Error)|FATAL" | tail -20 > kt/log.txt; cat $K; exit 0

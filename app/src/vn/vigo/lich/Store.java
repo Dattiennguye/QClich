@@ -49,6 +49,8 @@ final class Store {
     static int theme(Context c) {
         JSONObject o = cfg(c); return o.optInt("mode", 0) == 1 && !o.optBoolean("keep", false) ? Palette.MOON : season(o) + (dark(c) ? 4 : 0);
     }
+    /** Âm thông báo: 4 trong trẻo (âm Dat chọn, mặc định), 1 pha lê, 2 đàn tranh, 3 chuông ngân, 0 âm mặc định của máy. */
+    static int sound(Context c) { int s = cfg(c).optInt("snd", 4); return s < 0 || s > 4 ? 4 : s; }
     static int season(Context c) { return season(cfg(c)); }
     private static int season(JSONObject o) { int s = o.optInt("season", 0); return s > 0 && s < 5 ? s - 1 : (Lunar.solar(today())[1] + 10) % 12 / 3; }
     /** Bảng màu riêng của widget. wtheme 0: theo ứng dụng, 1: luôn sáng, 2: luôn tối, 3: theo hệ thống. */

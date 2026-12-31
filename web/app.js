@@ -9,7 +9,7 @@ let tab = 0; const pgs = [...document.querySelectorAll('.pg')];
 document.head.append(Object.assign(document.createElement('style'), { textContent: `.mpic{background:url(${window.MOON}) center/100% 100%}` }));
 
 /* ---------- Lưu trữ ---------- */
-const DEF = { theme: 'light', auto: false, daily: true, dailyMin: 420, ram: true, holiday: true, pin: false, hap: true, sun: false, mode: 0, season: 0, bg: true, keep: false, view: 0, wtheme: 0 };
+const DEF = { theme: 'light', auto: false, daily: true, dailyMin: 420, ram: true, holiday: true, pin: false, hap: true, sun: false, mode: 0, season: 0, bg: true, keep: false, view: 0, wtheme: 0, snd: 4 };
 let cfg = { ...DEF }, events = [];
 try { const s = JSON.parse((N ? N.load() : localStorage.getItem('vigo-lich-b')) || 'null'); if (s) { cfg = { ...DEF, ...s.cfg }; events = s.events || []; if (!cfg.v2) { cfg.auto = false; cfg.theme = 'light'; } } } catch (e) {}
 const fresh = !cfg.v2; cfg.v2 = true;
@@ -726,6 +726,8 @@ if (N) {
   const tb = el('button', 'rw', `<span class="g">Giờ gửi mỗi sáng</span><span id="dm">${hm(cfg.dailyMin)}</span>`); $('#s2').append(tb);
   tb.onclick = () => { let w; sheet('<h2>Giờ gửi mỗi sáng</h2><div id="w2"></div><button class="bt go" style="width:100%;margin-top:22px" id="ok">Lưu giờ</button>', () => { w = wheel($('#w2'), [{}, {}], () => {}); w[0].fill(range(0, 23, p2), Math.floor(cfg.dailyMin / 60)); w[1].fill(range(0, 59, p2), cfg.dailyMin % 60); $('#ok').onclick = () => { cfg.dailyMin = w[0].v * 60 + w[1].v; $('#dm').textContent = hm(cfg.dailyMin); save(); closeSheet(); }; }); };
   nf('ram', 'Nhắc rằm và mùng một', '18:00 tối hôm trước'); nf('holiday', 'Nhắc ngày lễ', '18:00 tối hôm trước'); nf('pin', 'Ghim ngày âm trên thanh thông báo', 'Luôn thấy khi kéo thông báo xuống');
+  const sd = el('div'); sd.innerHTML = `<p class="lb">Âm thông báo, chạm để nghe</p>${chips('sn', [[4, 'Trong trẻo'], [1, 'Pha lê'], [2, 'Đàn tranh'], [3, 'Chuông ngân'], [0, 'Âm của máy']], cfg.snd)}`; $('#s4').append(sd);
+  $('#sn').onclick = e => { const x = e.target.closest('button'); if (!x) return; $('#sn .on')?.classList.remove('on'); x.classList.add('on'); cfg.snd = +x.dataset.v; save(); if (N.play(cfg.snd) === false) toast('Máy đang tắt tiếng thông báo, hãy tăng âm lượng'); };
   const b = el('button', 'bt', I.bell + 'Gửi thử một thông báo'); b.style.cssText = 'width:100%;margin:16px 0 4px'; b.onclick = () => { hap(1); if (!N.canNotify()) return N.askNotify(); N.testNotify(); }; $('#s4').append(b);
   const gb = el('button', 'bt', I.set + 'Thông báo không đúng giờ?'); gb.style.cssText = 'width:100%;margin:12px 0 4px'; gb.onclick = guide; $('#s4').append(gb);
   const V = [['Hôm nay', '2 x 2 ô: ngày dương, ngày âm', '<rect x="6" y="6" width="46" height="46" rx="13"/><circle cx="37" cy="37" r="12"/>'], ['Tháng', '4 x 4 ô: cả tháng, có ngày âm', '<rect x="4" y="6" width="50" height="46" rx="11"/><path d="M12 21h34M12 31h34M12 41h34" stroke-dasharray="1 7.200"/>'], ['Sắp tới', '4 x 2 ô: hôm nay và sự kiện kế tiếp', '<rect x="3" y="15" width="52" height="28" rx="11"/><path d="M29 24h18M29 34h12"/><circle cx="16" cy="29" r="7"/>']];

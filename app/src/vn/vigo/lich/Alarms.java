@@ -72,13 +72,30 @@ public final class Alarms extends BroadcastReceiver {
                 .setCategory(ongoing ? Notification.CATEGORY_STATUS : Notification.CATEGORY_REMINDER)
                 .setContentIntent(PendingIntent.getActivity(c, 2, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         try {
-            if (Build.VERSION.SDK_INT >= 26) Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, channel);
+            if (Build.VERSION.SDK_INT >= 26) Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, channel.equals(CH_PIN) ? CH_PIN : channel + "_s" + Store.sound(c));
             manager(c).notify(id, b.build());
         } catch (Exception ignored) { }
     }
 
     /* Kênh thông báo có từ API 26, gọi qua reflection vì thư viện biên dịch là API 23. */
-    private static void channels(Context c) { channel(c, CH_EVENT, "Nhắc sự kiện", 4); channel(c, CH_DAY, "Lịch hằng ngày, rằm và ngày lễ", 3); channel(c, CH_PIN, "Ngày âm trên thanh thông báo", 2); }
+    private static void channels(Context c) { ringing(c, CH_EVENT, "Nhắc sự kiện", 4); ringing(c, CH_DAY, "Lịch hằng ngày, rằm và ngày lễ", 3); channel(c, CH_PIN, "Ngày âm trên thanh thông báo", 2); }
+    static android.net.Uri sound(Context c, int s) {
+        return s == 0 ? android.provider.Settings.System.DEFAULT_NOTIFICATION_URI : android.net.Uri.parse("android.resource://" + c.getPackageName() + "/" + (s == 1 ? R.raw.am_1 : s == 2 ? R.raw.am_2 : s == 3 ? R.raw.am_3 : R.raw.am_4));
+    }
+    /** Android khóa âm của kênh sau khi tạo, nên mỗi âm là một kênh riêng; kênh cũ bị xóa, mức ưu tiên người dùng đã chỉnh được giữ lại. */
+    private static void ringing(Context c, String base, String name, int level) {
+        if (Build.VERSION.SDK_INT < 26) return; int s = Store.sound(c); String id = base + "_s" + s; NotificationManager m = manager(c);
+        try {
+            Class<?> k = Class.forName("android.app.NotificationChannel"); java.lang.reflect.Method get = NotificationManager.class.getMethod("getNotificationChannel", String.class), del = NotificationManager.class.getMethod("deleteNotificationChannel", String.class);
+            if (get.invoke(m, id) != null) return;
+            String[] old = {base, base + "_s0", base + "_s1", base + "_s2", base + "_s3", base + "_s4"}; int keep = level;
+            for (String o : old) { Object q = o.equals(id) ? null : get.invoke(m, o); if (q != null) { keep = Math.min(level, (Integer) k.getMethod("getImportance").invoke(q)); del.invoke(m, o); } }
+            Object o = k.getConstructor(String.class, CharSequence.class, int.class).newInstance(id, name, keep);
+            k.getMethod("setSound", android.net.Uri.class, android.media.AudioAttributes.class).invoke(o, sound(c, s), new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            k.getMethod("enableVibration", boolean.class).invoke(o, true); k.getMethod("setVibrationPattern", long[].class).invoke(o, new Object[]{new long[]{0, 35, 110, 55}});
+            NotificationManager.class.getMethod("createNotificationChannel", k).invoke(m, o);
+        } catch (Exception ignored) { }
+    }
     private static void channel(Context c, String id, String name, int level) {
         if (Build.VERSION.SDK_INT < 26) return;
         try {

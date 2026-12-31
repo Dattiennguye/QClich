@@ -45,6 +45,7 @@ public final class MainActivity extends Activity {
         w.getDecorView().setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10 /* LIGHT_NAVIGATION_BAR */);
     }
     /** Quảng cáo khi quay lại ứng dụng. Bỏ qua nếu vừa rời đi vì chính ứng dụng mở cuộc gọi, tin nhắn, danh bạ..., hoặc chỉ tắt rồi bật màn hình. */
+    private android.media.Ringtone tone;
     private boolean coldAd, left, away; private final long born = android.os.SystemClock.elapsedRealtime();
     @Override public void startActivityForResult(Intent i, int q, Bundle o) { away = true; super.startActivityForResult(i, q, o); }
     @Override protected void onStop() { super.onStop(); left = !away && ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); }
@@ -173,6 +174,11 @@ public final class MainActivity extends Activity {
             boolean asked = Store.prefs(MainActivity.this).getBoolean("asked", false);
             if (Build.VERSION.SDK_INT >= 33 && !asked) { Store.prefs(MainActivity.this).edit().putBoolean("asked", true).apply(); requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1); } else notificationSettings();
         } }); }
+        /** Nghe thử âm thông báo, theo đúng mức âm lượng thông báo của máy. Trả về false nếu máy đang im lặng. */
+        @JavascriptInterface public boolean play(final int s) {
+            runOnUiThread(new Runnable() { public void run() { try { if (tone != null) tone.stop(); tone = android.media.RingtoneManager.getRingtone(getApplicationContext(), Alarms.sound(MainActivity.this, s)); tone.play(); } catch (RuntimeException ignored) { } } });
+            android.media.AudioManager m = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); return m.getRingerMode() == android.media.AudioManager.RINGER_MODE_NORMAL && m.getStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION) > 0;
+        }
         @JavascriptInterface public void testNotify() { int j = Store.today(); Alarms.post(getApplicationContext(), 9, Alarms.CH_EVENT, Planner.dayTitle(j), Planner.dayText(Store.config(MainActivity.this), j), j, false); }
         @JavascriptInterface public boolean pinWidget(int kind) { return kind >= 0 && kind < 3 && Widgets.requestPin(MainActivity.this, kind); }
         @JavascriptInterface public void openSettings() { runOnUiThread(new Runnable() { public void run() { appSettings(); } }); }

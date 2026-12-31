@@ -21,6 +21,7 @@ final class Ads {
     private static final Handler H = new Handler(Looper.getMainLooper());
     private static AppOpenAd ad; private static long at, closed = -GAP; private static boolean started, sdk, loading, showing;
     private static Runnable waiter;
+    static boolean front; // ứng dụng đang ở trước mặt người dùng
 
     static void init(Context c) {
         final Context app = c.getApplicationContext(); if (started) { load(app); return; } started = true;
@@ -50,7 +51,7 @@ final class Ads {
         if (sdk && !loading) load(a.getApplicationContext());
     }
     static void show(Activity a, final Runnable done) {
-        final Context app = a.getApplicationContext(); if (showing || !ready() || a.isFinishing() || !a.hasWindowFocus() && !a.getWindow().getDecorView().isShown()) { done.run(); return; }
+        final Context app = a.getApplicationContext(); if (showing || !ready() || !front || a.isFinishing()) { done.run(); return; }
         final AppOpenAd x = ad; ad = null; showing = true;
         x.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override public void onAdShowedFullScreenContent() { Log.i(TAG, "shown"); }

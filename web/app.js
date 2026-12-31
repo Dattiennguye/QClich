@@ -755,6 +755,7 @@ let rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { const 
 
 /* Màn mở, 1,35 giây: mặt trăng lướt qua mặt trời, chữ VIGO Lịch trồi lên, rồi đĩa bay về đúng chỗ trên bìa.
    Tất cả là hoạt ảnh transform và opacity do GPU chạy, không phụ thuộc JavaScript. */
+document.body.classList.remove('ld');
 const it = $('#it'), hold = !!(N && N.adHold && N.adHold() === true); let adDone = null;
 /* Có quảng cáo: logo đứng yên cho tới khi quảng cáo đóng (hoặc không có), rồi màn mở chạy tiếp. */
 window.vigoAdDone = () => { if (adDone) { const f = adDone; adDone = null; f(); } };

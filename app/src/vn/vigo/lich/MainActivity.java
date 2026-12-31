@@ -45,14 +45,14 @@ public final class MainActivity extends Activity {
     private boolean coldAd, left, away; private final long born = android.os.SystemClock.elapsedRealtime();
     @Override public void startActivityForResult(Intent i, int q, Bundle o) { away = true; super.startActivityForResult(i, q, o); }
     @Override protected void onStop() { super.onStop(); left = !away && ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); }
-    @Override protected void onStart() {
-        super.onStart(); boolean back = left && ready; left = false; if (!Ads.ON || !back || Ads.recent()) return;
+    private void backAd() {
+        boolean back = left && ready; left = false; if (!Ads.ON || !back || Ads.recent()) return;
         if (Ads.ready()) Ads.show(this, new Runnable() { public void run() { } }); else Ads.init(this);
     }
     private void js(String code) { if (ready) web.evaluateJavascript(code, null); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.getBooleanExtra("add", false)) { if (ready) js("vigoAdd()"); else add = true; return; } String ev = i.getStringExtra("ev"); if (ev != null) { if (ready) js("vigoEvent(" + org.json.JSONObject.quote(ev) + ")"); else event = ev; return; } int j = i.getIntExtra("jd", 0); if (ready) js("vigoDay(" + j + ")"); else pending = j; }
-    @Override protected void onResume() { super.onResume(); away = false; web.onResume(); js("vigoWake()"); Alarms.later(getApplicationContext(), null); }
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); away = false; Ads.front = true; backAd(); web.onResume(); js("vigoWake()"); Alarms.later(getApplicationContext(), null); }
+    @Override protected void onPause() { Ads.front = false; web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { if (Sms.listener == sent) Sms.listener = null; web.destroy(); super.onDestroy(); }
     @Override @SuppressWarnings("deprecation") public void onBackPressed() {
         if (!ready) { super.onBackPressed(); return; }
@@ -111,7 +111,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public boolean adHold() { return coldAd; }
         @JavascriptInterface public void adGo() { runOnUiThread(new Runnable() { public void run() {
             if (!coldAd) { js("vigoAdDone()"); return; } coldAd = false;
-            Ads.await(MainActivity.this, 4000 - (android.os.SystemClock.elapsedRealtime() - born), new Runnable() { public void run() { js("vigoAdDone()"); } });
+            Ads.await(MainActivity.this, Math.max(2500, 4000 - (android.os.SystemClock.elapsedRealtime() - born)), new Runnable() { public void run() { js("vigoAdDone()"); } });
         } }); }
         @JavascriptInterface public boolean wantAdd() { boolean a = add; add = false; return a; }
         @JavascriptInterface public String wantEvent() { String e = event; event = null; return e == null ? "" : e; }

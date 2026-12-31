@@ -15,7 +15,7 @@ import com.google.android.gms.ads.appopen.AppOpenAd;
 
 /** Quảng cáo mở ứng dụng (AdMob). Mã quảng cáo nằm trong gradle.properties. Mọi hàm gọi từ luồng chính. */
 final class Ads {
-    static final boolean ON = true;
+    static final boolean ON = true; static final long WAIT = BuildConfig.AD_WAIT;
     private static final String TAG = "VigoAds";
     private static final long LIFE = 4 * 3600000L - 60000, GAP = 30000; // quảng cáo hết hạn sau 4 giờ; không hiện lại trong 30 giây
     private static final Handler H = new Handler(Looper.getMainLooper());

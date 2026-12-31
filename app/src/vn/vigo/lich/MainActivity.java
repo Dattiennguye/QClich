@@ -111,7 +111,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public boolean adHold() { return coldAd; }
         @JavascriptInterface public void adGo() { runOnUiThread(new Runnable() { public void run() {
             if (!coldAd) { js("vigoAdDone()"); return; } coldAd = false;
-            Ads.await(MainActivity.this, Math.max(2500, 4000 - (android.os.SystemClock.elapsedRealtime() - born)), new Runnable() { public void run() { js("vigoAdDone()"); } });
+            Ads.await(MainActivity.this, Math.max(Ads.WAIT, 4000 - (android.os.SystemClock.elapsedRealtime() - born)), new Runnable() { public void run() { js("vigoAdDone()"); } });
         } }); }
         @JavascriptInterface public boolean wantAdd() { boolean a = add; add = false; return a; }
         @JavascriptInterface public String wantEvent() { String e = event; event = null; return e == null ? "" : e; }

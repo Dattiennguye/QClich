@@ -18,6 +18,7 @@ Phông chữ Inter theo giấy phép SIL OFL 1.1.
 - Phông Inter thành file riêng; hướng dẫn thông báo theo hãng máy; nền widget sáng, tối và nút thêm sự kiện
 - 1.1: ngày giỗ (âm hoặc dương, hằng năm hoặc hằng tháng), danh sách người mời, gọi và ghi kết quả, nhắn tin SMS hàng loạt
 - 1.2: quảng cáo mở ứng dụng (AdMob)
+- 1.2.2: hướng dẫn mở quyền SMS bị Android khóa, chọn SIM, gửi lần lượt qua Tin nhắn
 - 1.2.1: âm thông báo chọn được trong Cài đặt; `am_1` đến `am_3` tự tổng hợp bằng `tools/am-thanh.py`, `am_4` là âm của Universfield
 
 ## Đóng gói

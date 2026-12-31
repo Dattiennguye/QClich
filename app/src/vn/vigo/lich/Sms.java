@@ -22,13 +22,26 @@ public final class Sms extends BroadcastReceiver {
     private static Msg now; private static int left, seq; private static boolean ok;
     static Listener listener;
 
-    static void send(Context c, ArrayList<Msg> list) { Q.addAll(list); if (now == null) next(c.getApplicationContext()); }
+    /** Mã SIM ở một khe, -1 nếu trống. Android 14 trở lên đọc được mà không cần thêm quyền. */
+    private static int slot(int i) { try { return (Integer) Class.forName("android.telephony.SubscriptionManager").getMethod("getSubscriptionId", int.class).invoke(null, i); } catch (Exception e) { return -1; } }
+    private static int preset(String m) { try { return (Integer) Class.forName("android.telephony.SubscriptionManager").getMethod(m).invoke(null); } catch (Exception e) { return -1; } }
+    static String sims() {
+        StringBuilder b = new StringBuilder("{\"sims\":["); int n = 0; for (int i = 0; i < 2; i++) { int s = slot(i); if (s >= 0 && s < Integer.MAX_VALUE) b.append(n++ > 0 ? "," : "").append("[").append(i + 1).append(",").append(s).append("]"); }
+        return b.append("],\"def\":").append(preset("getDefaultSmsSubscriptionId")).append("}").toString();
+    }
+    /** Máy hai SIM để "luôn hỏi" thì không có SIM nhắn tin mặc định, phải tự chỉ định, nếu không tin sẽ lỗi. */
+    private static SmsManager manager() {
+        int s = sub; if (s < 0) s = preset("getDefaultSmsSubscriptionId"); if (s < 0) s = slot(0); if (s < 0) s = slot(1); if (s < 0) s = preset("getDefaultSubscriptionId");
+        return s < 0 || s == Integer.MAX_VALUE ? SmsManager.getDefault() : SmsManager.getSmsManagerForSubscriptionId(s);
+    }
+    private static int sub = -1;
+    static void send(Context c, ArrayList<Msg> list, int subId) { sub = subId; Q.addAll(list); if (now == null) next(c.getApplicationContext()); }
 
     private static void next(final Context c) {
         now = Q.poll(); if (now == null) return;
         final int n = ++seq; ok = true; left = 1;
         try {
-            SmsManager m = SmsManager.getDefault(); ArrayList<String> parts = m.divideMessage(now.text); ArrayList<PendingIntent> back = new ArrayList<PendingIntent>(); left = parts.size();
+            SmsManager m = manager(); ArrayList<String> parts = m.divideMessage(now.text); ArrayList<PendingIntent> back = new ArrayList<PendingIntent>(); left = parts.size();
             for (int i = 0; i < parts.size(); i++) back.add(PendingIntent.getBroadcast(c, i, new Intent(c, Sms.class).setData(Uri.parse("vigo:" + System.nanoTime() + "/" + i)).putExtra("n", n), PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE));
             if (parts.size() == 1) m.sendTextMessage(now.phone, null, now.text, back.get(0), null); else m.sendMultipartTextMessage(now.phone, null, parts, back, null);
             H.postDelayed(new Runnable() { public void run() { if (now != null && seq == n) finish(c, false); } }, WAIT);

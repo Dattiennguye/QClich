@@ -17,13 +17,14 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public final class MainActivity extends Activity {
-    private WebView web; private int pending; private volatile boolean ready, add; private volatile String event, dial; private java.util.ArrayList<Sms.Msg> outbox; private String group;
+    private WebView web; private int pending; private volatile boolean ready, add; private volatile String event, dial; private java.util.ArrayList<Sms.Msg> outbox; private int sim = -1;
 
     @Override protected void onCreate(Bundle s) {
         super.onCreate(s);
         fastestDisplay(); int k = Store.theme(this); bars(k >= 4, Palette.T[k][0], Palette.T[k][2]); getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Palette.T[k][1]));
         pending = s == null ? getIntent().getIntExtra("jd", 0) : 0; event = s == null ? getIntent().getStringExtra("ev") : null; if (event != null) pending = 0; add = s == null && getIntent().getBooleanExtra("add", false);
         Store.upgraded(this); coldAd = s == null && Ads.ON && Store.prefs(this).contains("json"); if (Ads.ON) Ads.init(this); // lần cài đầu tiên chưa hiện quảng cáo
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true); // chỉ bản debug, để thử tự động
         web = new WebView(this); web.setBackgroundColor(0); web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setHapticFeedbackEnabled(true);
         web.setVerticalScrollBarEnabled(false); web.setHorizontalScrollBarEnabled(false);
         WebSettings o = web.getSettings(); o.setJavaScriptEnabled(true); o.setTextZoom(100); o.setAllowContentAccess(false); o.setBlockNetworkLoads(true);
@@ -62,15 +63,13 @@ public final class MainActivity extends Activity {
         if (!ready) { super.onBackPressed(); return; }
         web.evaluateJavascript("vigoBack()", new android.webkit.ValueCallback<String>() { public void onReceiveValue(String v) { if (!"1".equals(v)) moveTaskToBack(true); } });
     }
-    @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) { if (q == 4) { deliver(r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED); return; } if (q == 2) { place(r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED); return; } if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) Alarms.later(getApplicationContext(), null); }
+    @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) { if (q == 5) { js("vigoSms(" + (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) + ")"); return; } if (q == 4) { deliver(r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED); return; } if (q == 2) { place(r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED); return; } if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) Alarms.later(getApplicationContext(), null); }
 
     private final Sms.Listener sent = new Sms.Listener() { public void sent(String id, boolean ok) { js("vigoSent(" + org.json.JSONObject.quote(id) + "," + ok + ")"); } };
-    /** Gửi hàng loạt; không có quyền thì mở ứng dụng Tin nhắn với đủ số và nội dung chung. */
+    /** Gửi hàng loạt; không có quyền thì báo lại để giao diện hướng dẫn mở quyền hoặc gửi lần lượt. */
     private void deliver(boolean allowed) {
         java.util.ArrayList<Sms.Msg> L = outbox; outbox = null; if (L == null) return;
-        if (allowed) { Sms.send(this, L); return; }
-        StringBuilder b = new StringBuilder(); for (Sms.Msg m : L) b.append(b.length() > 0 ? ";" : "").append(m.phone);
-        try { startActivity(new Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", b.toString(), null)).putExtra("sms_body", group)); } catch (RuntimeException ignored) { }
+        if (allowed) { Sms.send(this, L, sim); return; }
         js("vigoSent('',false)");
     }
     /** Gọi thẳng nếu đã cho quyền, nếu không thì mở bàn phím gọi đã điền sẵn số. */
@@ -131,11 +130,15 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void sms(final String n, final String t) { runOnUiThread(new Runnable() { public void run() {
             try { startActivity(new Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", n, null)).putExtra("sms_body", t)); } catch (RuntimeException e) { js("vigoSay('Máy này không mở được tin nhắn')"); }
         } }); }
-        @JavascriptInterface public void sendSms(String json, final String common) {
+        @JavascriptInterface public void askSms() { runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[]{"android.permission.SEND_SMS"}, 5); } }); }
+        @JavascriptInterface public boolean canSms() { return checkSelfPermission("android.permission.SEND_SMS") == PackageManager.PERMISSION_GRANTED; }
+        /** Các SIM đang lắp: [[khe, mã SIM]...], và SIM mặc định để nhắn tin. */
+        @JavascriptInterface public String sims() { return Sms.sims(); }
+        @JavascriptInterface public void sendSms(String json, final int subId) {
             final java.util.ArrayList<Sms.Msg> L = new java.util.ArrayList<Sms.Msg>();
             try { org.json.JSONArray a = new org.json.JSONArray(json); for (int i = 0; i < a.length(); i++) { org.json.JSONObject o = a.getJSONObject(i); L.add(new Sms.Msg(o.getString("id"), o.getString("phone"), o.getString("text"))); } } catch (org.json.JSONException e) { return; }
             runOnUiThread(new Runnable() { public void run() {
-                outbox = L; group = common; if (checkSelfPermission("android.permission.SEND_SMS") == PackageManager.PERMISSION_GRANTED) deliver(true); else requestPermissions(new String[]{"android.permission.SEND_SMS"}, 4);
+                outbox = L; sim = subId; if (checkSelfPermission("android.permission.SEND_SMS") == PackageManager.PERMISSION_GRANTED) deliver(true); else requestPermissions(new String[]{"android.permission.SEND_SMS"}, 4);
             } });
         }
         @JavascriptInterface public void zalo(final String n, final String t) { runOnUiThread(new Runnable() { public void run() {

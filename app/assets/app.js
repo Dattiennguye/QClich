@@ -540,7 +540,10 @@ function bulkSheet(e) {
   <div class="ch" id="bt" style="margin-top:10px"><button data-v="{tên}">Chèn tên người nhận</button><button data-v="{ngày}">Chèn ngày giờ</button><button data-v="">Xóa hết để soạn mới</button></div>
   <div class="rw" style="border:0;margin-top:10px"><span class="g">Gửi không dấu cho đỡ tốn tin</span><div id="bd"></div></div>
   <p class="lb" id="bq">Xem trước</p><div class="cd2 bv" id="bp"></div><p class="nt" id="bn"></p>
-  <button class="bt go" id="bs" style="width:100%;margin-top:6px"></button>`, () => {
+  <div id="bz"></div><button class="bt go" id="bs" style="width:100%;margin-top:6px"></button>
+  ${N ? '<button class="bt" id="bo" style="width:100%;margin-top:14px">Gửi lần lượt qua Tin nhắn</button><p class="nt">Cách này không cần cấp quyền: mỗi người được soạn sẵn một tin, bạn chỉ bấm gửi.</p>' : ''}`, () => {
+    helping = null; let S = { sims: [], def: -1 }; try { S = JSON.parse(N.sims()); } catch (e) {}
+    if (S.sims.length > 1) { if (!S.sims.some(x => x[1] === cfg.sim)) cfg.sim = S.sims.some(x => x[1] === S.def) ? S.def : S.sims[0][1]; $('#bz').innerHTML = `<p class="lb">Gửi bằng</p>${chips('bk', S.sims.map(x => [x[1], 'SIM ' + x[0]]), cfg.sim)}`; $('#bk').onclick = c => { const b = c.target.closest('button'); if (!b) return; $('#bk .on')?.classList.remove('on'); b.classList.add('on'); cfg.sim = +b.dataset.v; save(); }; }
     shBack = () => evSheet(e); const txt = g => { const t = invite(e, g, $('#bm').value.trim()).normalize('NFC'); return e.flat ? bare(t) : t; };
     const rows = () => { if (sending && sending.end === 1) { sending.end = 2; pick = new Set(Object.keys(sending.r).filter(k => sending.r[k] === 'err')); } // gửi xong chỉ giữ lại số bị lỗi, tránh gửi trùng
       $('#bl').innerHTML = L.map(g => { const s = sending && sending.r[g.id], v = inv(e, g); return `<button class="ev" data-g="${esc(g.id)}" role="checkbox" aria-checked="${pick.has(g.id)}"><span class="ck${pick.has(g.id) ? ' on' : ''}">${I.tick}</span><span class="g"><b>${esc(g.name)}</b><span>${fmtPhone(g.phone)}</span></span><span class="gs" data-s="${s === 'err' ? 2 : s ? 1 : v.s}">${s ? { wait: 'Đang gửi', ok: 'Đã gửi', err: 'Không gửi được' }[s] : stText(v)}</span></button>`; }).join(''); upd(); };
@@ -555,12 +558,32 @@ function bulkSheet(e) {
     toggle($('#bd'), !!e.flat, x => { e.flat = !!x; save(); upd(); }, 'Gửi không dấu');
     $('#bs').onclick = () => { const A = L.filter(g => pick.has(g.id)); if (!A.length || sending && !sending.end) return; keep();
       if (!N) return go(`sms:${A.map(g => noPhone(g.phone)).join(',')}?body=${encodeURIComponent(e.flat ? bare(invite(e, null, e.sms)) : invite(e, null, e.sms))}`);
-      sending = { e: e.id, r: Object.fromEntries(A.map(g => [g.id, 'wait'])) }; rows(); N.sendSms(JSON.stringify(A.map(g => ({ id: g.id, phone: noPhone(g.phone), text: txt(g) }))), invite(e, null, e.sms)); };
+      sending = { e: e.id, r: Object.fromEntries(A.map(g => [g.id, 'wait'])) }; rows(); N.sendSms(JSON.stringify(A.map(g => ({ id: g.id, phone: noPhone(g.phone), text: txt(g) }))), S.sims.length > 1 ? cfg.sim : -1); };
+    if (N) $('#bo').onclick = () => { const A = L.filter(g => pick.has(g.id)); if (!A.length) return toast('Hãy chọn người nhận'); if (!$('#bm').value.trim()) return toast('Hãy soạn nội dung'); keep(); oneByOne(e, A, txt); };
   });
 }
 let sendDraw = null;
-/* id rỗng: người dùng không cho quyền gửi, máy đã mở ứng dụng Tin nhắn thay thế */
-window.vigoSent = (id, ok) => { if (!sending) return; if (!id) { sending = null; if ($('#bl')) sendDraw(); return toast('Chưa có quyền gửi, đã chuyển sang ứng dụng Tin nhắn'); }
+/* Android khóa quyền SMS với ứng dụng cài từ file APK; chỉ chủ máy mở được trong Thông tin ứng dụng */
+let helping = null;
+function smsHelp(e) {
+  sheet(`<h2>Mở quyền gửi tin nhắn</h2><p class="nt" style="padding-top:0">Android chặn quyền SMS với ứng dụng cài từ file APK để bảo vệ bạn. Chỉ bạn mở được, và chỉ cần làm một lần.</p>
+  <ol class="ol"><li>Bấm "Mở Thông tin ứng dụng" ở dưới.</li><li>Bấm dấu ba chấm ở góc trên bên phải, chọn "Cho phép chế độ cài đặt bị hạn chế", rồi xác nhận bằng vân tay hoặc mã khóa máy. Một số máy Xiaomi để mục này ở cuối trang.</li><li>Vào Quyền, chọn SMS, chọn Cho phép.</li><li>Quay lại đây, ứng dụng tự nhận ra.</li></ol>
+  <button class="bt go" id="h1" style="width:100%;margin-top:14px">Mở Thông tin ứng dụng</button><button class="bt" id="h2" style="width:100%;margin-top:14px">Hỏi lại quyền SMS</button>
+  <p class="nt">Không thấy mục ở bước 2? Bấm "Hỏi lại quyền SMS" một lần cho máy hiện thông báo chặn, rồi mở lại Thông tin ứng dụng. Nếu không muốn cấp quyền, quay lại và chọn "Gửi lần lượt qua Tin nhắn".</p>`, () => { helping = e.id; shBack = () => bulkSheet(e); $('#h1').onclick = () => N.openSettings(); $('#h2').onclick = () => N.askSms(); });
+}
+const smsWake = () => { if (!helping || !$('#h1') || !sheetOn) return; const e = byId(helping); if (!e || N.canSms() !== true) return; helping = null; bulkSheet(e); toast('Đã có quyền, bấm Gửi để gửi hàng loạt'); };
+window.vigoSms = ok => { if (ok) smsWake(); else toast('Máy vẫn đang chặn, hãy làm theo các bước trên'); };
+/* Không cần quyền: mở ứng dụng Tin nhắn với từng người, tin đã soạn sẵn */
+function oneByOne(e, A, txt) {
+  const T = A.map(txt); let i = 0;
+  const step = () => { if (i >= A.length) { bulkSheet(e); return toast('Đã đi hết danh sách'); } const g = A[i];
+    sheet(`<h2>Người ${i + 1} trong ${A.length}: ${esc(g.name)}</h2><p class="nt" style="padding-top:0">${fmtPhone(g.phone)}</p><div class="cd2 bv">${esc(T[i])}</div>
+    <button class="bt go" id="k1" style="width:100%;margin-top:18px">${I.chat}Mở Tin nhắn</button><div class="act" style="margin:14px 0 0"><button class="bt w" id="k3">Bỏ qua</button><button class="bt w" id="k2">Đã gửi, tiếp</button></div>`, () => { shBack = () => bulkSheet(e);
+      $('#k1').onclick = () => N.sms(noPhone(g.phone), T[i]); $('#k3').onclick = () => { i++; step(); }; $('#k2').onclick = () => { setInv(e, g, { ...inv(e, g), m: 1 }); i++; step(); }; }); };
+  step();
+}
+/* id rỗng: chưa có quyền gửi */
+window.vigoSent = (id, ok) => { if (!sending) return; if (!id) { const e = byId(sending.e); sending = null; if (e) smsHelp(e); return; }
   sending.r[id] = ok ? 'ok' : 'err'; const e = byId(sending.e), g = e && guests(e).find(x => x.id === id); if (ok && g) setInv(e, g, { ...inv(e, g), m: 1 });
   const R = Object.values(sending.r); if (!R.includes('wait')) { sending.end = 1; const k = R.filter(x => x === 'ok').length; hapT = 0; hap(2); toast(k === R.length ? `Đã gửi xong ${k} người` : `Đã gửi ${k}, không gửi được ${R.length - k}`); } if ($('#bl')) sendDraw(); };
 
@@ -712,7 +735,7 @@ const st = lens($('#sw'), { w: 214, h: 62, lw: 84, lh: 102, pad: 38, zoom: 1, la
   inside: [I.sun, I.moon].map(x => `<span style="transform:scale(1.4);display:flex;filter:drop-shadow(0 0 5px var(--glow))">${x}</span>`), on: i => { cfg.auto = false; au.set(0); cfg.theme = i ? 'dark' : 'light'; save(); theme('fade'); } });
 const note = () => $('#mn').textContent = cfg.mode && !cfg.keep ? 'Đang xem lịch âm nên giao diện dùng tông mặt trăng. Bật “Giữ màu theo mùa khi xem Âm” ở dưới nếu bạn thích màu theo mùa hơn.' : 'Tự động đổi màu theo mùa của tháng đang xem.';
 lens($('#ss'), { w: Math.min(330, innerWidth - 40), h: 56, lw: 70, lh: 84, pad: 38, k: 230, at: cfg.season, label: 'Màu theo mùa', names: ['Tự động', 'Xuân', 'Hạ', 'Thu', 'Đông'], track: [I.auto, I.bud, I.sun, I.leaf, I.snow],
-  inside: [[I.auto, 'Tự động'], [I.bud, 'Xuân'], [I.sun, 'Hạ'], [I.leaf, 'Thu'], [I.snow, 'Đông']].map(x => `<span style="text-align:center;font-size:12.500px;font-weight:600;line-height:1.1">${x[0]}<br>${x[1]}</span>`), on: i => { cfg.season = i; save(); theme('fade'); } }); note(); $('#vr').innerHTML = `<img class="lg" src="${window.LOGO}" alt="" width="72" height="72">VIGO Lịch bản B, 1.2.1`;
+  inside: [[I.auto, 'Tự động'], [I.bud, 'Xuân'], [I.sun, 'Hạ'], [I.leaf, 'Thu'], [I.snow, 'Đông']].map(x => `<span style="text-align:center;font-size:12.500px;font-weight:600;line-height:1.1">${x[0]}<br>${x[1]}</span>`), on: i => { cfg.season = i; save(); theme('fade'); } }); note(); $('#vr').innerHTML = `<img class="lg" src="${window.LOGO}" alt="" width="72" height="72">VIGO Lịch bản B, 1.2.2`;
 const row = (box, t, s, on, cb) => { const r = el('div', 'rw', `<span class="g">${t}${s ? `<small>${s}</small>` : ''}</span><div></div>`); $(box).append(r); return toggle(r.lastChild, on, cb, t.replace(/<.*/, '')); };
 const au = row('#s1', 'Theo hệ thống', '', cfg.auto, v => { cfg.auto = v; if (!v) cfg.theme = isDark() || sys.matches ? 'dark' : 'light'; save(); theme('fade'); st.set(isDark() ? 1 : 0); });
 row('#s1', 'Giữ màu theo mùa khi xem Âm', 'Lịch âm vẫn có mặt trăng, nhưng giao diện theo màu mùa', cfg.keep, v => { cfg.keep = v; save(); note(); theme('fade'); });
@@ -752,7 +775,7 @@ window.vigoSay = t => toast(t);
 window.vigoAdd = () => { if (tab) { nav.set(0); show(0); } sel = today; editor(); };
 window.vigoBack = () => { if (sheetOn) { if (shBack) shBack(); else closeSheet(); return 1; } if (dOpen) { dayOpen(false); return 1; } if (tab) { nav.set(0); show(0); return 1; } return 0; };
 window.vigoDay = j => { closeSheet(); if (dOpen) dayOpen(false); if (tab) { nav.set(0); show(0); } if (j) select(j, 1); };
-window.vigoWake = () => { afterCall(); const t = Core.today(); if (t !== today) { const was = sel === today; today = t; refill(); hs = -1; was ? select(t, 1) : dayInfo(); if (tab === 1) eventList(); } };
+window.vigoWake = () => { afterCall(); smsWake(); const t = Core.today(); if (t !== today) { const was = sel === today; today = t; refill(); hs = -1; was ? select(t, 1) : dayInfo(); if (tab === 1) eventList(); } };
 document.addEventListener('visibilitychange', () => document.hidden || vigoWake());
 let rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { const typing = document.activeElement && document.activeElement.matches('input,textarea'); if (innerWidth === rw && (typing || innerHeight === rh)) return; const wc = innerWidth !== rw; rw = innerWidth; rh = innerHeight; base = cur; pan.hold(0); layout(); if (wc) { bk = ''; scene(root.dataset.s); } hero(); buildGrid(); dayFit(); });
 

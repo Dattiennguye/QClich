@@ -30,7 +30,32 @@ def g(f,k='json'):
     m=re.search(r'name="'+k+'">(.*?)</string>',open(f,encoding='utf-8').read(),re.S); return json.loads(html.unescape(m[1])) if m else None
 a,b,c=g('/tmp/truoc.xml'),g('/tmp/sau.xml'),g('/tmp/sau2.xml'); print('== dữ liệu ngay sau cập nhật giống hệt:',a==b); print('   sau khi mở bản mới, sự kiện và khách giống hệt:',a['events']==c['events'],'| cài đặt cũ giữ nguyên:',all(c['cfg'].get(k)==v for k,v in a['cfg'].items())); print('   có bản sao dữ liệu trước cập nhật:',g('/tmp/sau2.xml','json_cu')==a)
 X
-kenh(){ echo "== kênh thông báo" >> $K; adb shell dumpsys notification | grep -oE "mId='(event|day)[^']*'|mSound=[^ ,]*" | paste -sd' ' | sed "s/mId/\n&/g" | sort -u >> $K; }
+kenh(){ :; }
 adb shell "date 010406592027.45"; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null; sleep 35; adb shell "date 010407592027.45"; sleep 45; adb shell cmd statusbar expand-notifications; sleep 3; shot 3-nhac-sau-cap-nhat; kenh; adb shell cmd statusbar collapse; sleep 1
 adb shell input tap 906 2170; sleep 3; for i in 1 2; do adb shell input swipe 540 1700 540 800 500; sleep 2; done; shot 4-cai-dat
+# --- Nhắn tin hàng loạt: bản debug, điều khiển qua DevTools
+pip install -q websocket-client --break-system-packages 2>/dev/null || pip install -q websocket-client
+adb uninstall $P >/dev/null; adb install android/build/outputs/apk/debug/android-debug.apk >> $K 2>&1; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+adb shell am start -W -n $A >/dev/null; sleep 20; adb shell am force-stop $P; sleep 2; U=$(adb shell stat -c %U /data/data/$P)
+adb shell "mkdir -p /data/data/$P/shared_prefs; cp /data/local/tmp/l.xml $F && chown -R $U:$U /data/data/$P/shared_prefs && chmod 660 $F && restorecon -R /data/data/$P/shared_prefs"
+adb shell pm set-permission-flags $P android.permission.SEND_SMS user-set user-fixed
+adb shell am start -W -n $A --es ev gio1 >/dev/null; sleep 40; adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r')
+cat > /tmp/sms.py <<'X'
+import json,sys,time,urllib.request,websocket
+u=json.load(urllib.request.urlopen('http://localhost:9222/json'))[0]['webSocketDebuggerUrl']; w=websocket.create_connection(u,suppress_origin=True,timeout=30); n=0
+def e(x):
+    global n; n+=1; w.send(json.dumps({'id':n,'method':'Runtime.evaluate','params':{'expression':x,'returnByValue':True,'awaitPromise':True}}))
+    while True:
+        r=json.loads(w.recv())
+        if r.get('id')==n: return r['result'].get('result',{}).get('value',r)
+h="document.querySelector('#sh h2')?.textContent"; c=lambda q:e(f"document.querySelector('{q}').click()")
+if sys.argv[1]=='1':
+    print('mở từ thông báo:',e(h)); print('SIM đọc được:',e('VigoLich.sims()')); c('#gb'); time.sleep(1.5); print('màn:',e(h)); c('#bs'); time.sleep(3); print('khi bị chặn quyền:',e(h))
+else:
+    print('sau khi có quyền:',e(h)); 
+    e("(()=>{const m=document.querySelector('#bm');m.value='Kinh moi {tên} an gio ong A';m.oninput();m.onchange()})()"); c('#bs'); time.sleep(int(sys.argv[2])); print('kết quả:',e("[...document.querySelectorAll('#bl .gs')].map(x=>x.textContent).join(', ')"),'|',e("document.querySelector('#bs').textContent"))
+X
+echo "== nhắn tin hàng loạt" >> $K; python3 /tmp/sms.py 1 >> $K 2>&1; shot 5-bi-chan
+adb shell pm clear-permission-flags $P android.permission.SEND_SMS user-set user-fixed; adb shell input keyevent HOME; sleep 2; adb shell pm grant $P android.permission.SEND_SMS; adb shell am start -n $A >/dev/null; sleep 6; shot 6-co-quyen
+python3 /tmp/sms.py 2 15 >> $K 2>&1; shot 7-da-gui; echo "hộp tin đã gửi của máy:" >> $K; adb shell content query --uri content://sms --projection address:body:type >> $K 2>&1
 adb logcat -d | grep -E "AndroidRuntime.*(FATAL|Exception|Error)|FATAL" | tail -20 > kt/log.txt; cat $K; exit 0

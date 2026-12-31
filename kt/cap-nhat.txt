@@ -1,0 +1,41 @@
+== cài bản cũ
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 1085 ms
+ versionCode=6 minSdk=26 targetSdk=34  versionName=1.2.1  lastUpdateTime=2027-01-04 06:00:00  firstInstallTime=2027-01-04 06:00:00 
+== khóa lạ (phải bị từ chối)
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package vn.vigo.lich.b signatures do not match newer version; ignoring!]
+Performing Streamed Install
+adb: failed to install /tmp/la.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package vn.vigo.lich.b signatures do not match newer version; ignoring!]
+
+== cập nhật đè, không gỡ
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 501 ms
+ versionCode=7 minSdk=26 targetSdk=34  versionName=1.2.2  lastUpdateTime=2027-01-04 06:00:57  firstInstallTime=2027-01-04 06:00:00 
+== lời nhắc còn hẹn ngay sau cập nhật, chưa mở ứng dụng:
+1
+== dữ liệu ngay sau cập nhật giống hệt: True
+   sau khi mở bản mới, sự kiện và khách giống hệt: True | cài đặt cũ giữ nguyên: True
+   có bản sao dữ liệu trước cập nhật: True
+Performing Streamed Install
+Success
+== nhắn tin hàng loạt
+mở từ thông báo: Giỗ ông A
+SIM đọc được: {"sims":[[1,1]],"def":1}
+màn: Nhắn tin hàng loạt
+khi bị chặn quyền: Mở quyền gửi tin nhắn
+tiến trình: 8040
+tiến trình sau: 8040
+sau khi có quyền: Nhắn tin hàng loạt
+kết quả: Đã gửi, Đã gửi | Hãy chọn người nhận
+hộp tin đã gửi của máy:
+Row: 0 address=0900000002, body=Kinh moi Chú Bình an gio ong A, type=2
+Row: 1 address=0900000001, body=Kinh moi Cô Lan an gio ong A, type=2

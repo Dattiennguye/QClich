@@ -1,0 +1,113 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :android:preBuild UP-TO-DATE
+> Task :android:preReleaseBuild UP-TO-DATE
+> Task :android:mergeReleaseJniLibFolders
+> Task :android:mergeReleaseNativeLibs NO-SOURCE
+> Task :android:stripReleaseDebugSymbols NO-SOURCE
+> Task :android:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :android:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :android:generateReleaseBuildConfig
+> Task :android:checkReleaseDuplicateClasses
+> Task :android:javaPreCompileRelease
+> Task :android:checkReleaseAarMetadata
+> Task :android:processReleaseNavigationResources
+> Task :android:generateReleaseResValues
+> Task :android:compileReleaseNavigationResources
+> Task :android:mapReleaseSourceSetPaths
+> Task :android:generateReleaseResources
+> Task :android:packageReleaseResources
+> Task :android:createReleaseCompatibleScreenManifests
+> Task :android:extractDeepLinksRelease
+> Task :android:parseReleaseLocalResources
+> Task :android:mergeReleaseResources
+> Task :android:processReleaseMainManifest
+> Task :android:processReleaseManifest
+> Task :android:mergeReleaseArtProfile
+> Task :android:extractProguardFiles
+> Task :android:processReleaseJavaRes NO-SOURCE
+> Task :android:mergeReleaseStartupProfile
+> Task :android:mergeReleaseShaders
+> Task :android:compileReleaseShaders NO-SOURCE
+> Task :android:generateReleaseAssets UP-TO-DATE
+> Task :android:mergeReleaseAssets
+> Task :android:processReleaseManifestForPackage
+> Task :android:compressReleaseAssets
+> Task :android:extractReleaseVersionControlInfo
+> Task :android:collectReleaseDependencies
+> Task :android:processReleaseResources
+> Task :android:sdkReleaseDependencyData
+> Task :android:mergeReleaseJavaResource
+
+> Task :android:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :android:expandReleaseArtProfileWildcards
+> Task :android:mergeReleaseGeneratedProguardFiles
+> Task :android:writeReleaseAppMetadata
+> Task :android:writeReleaseSigningConfigVersions
+> Task :android:preDebugBuild UP-TO-DATE
+> Task :android:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :android:generateDebugBuildConfig
+> Task :android:javaPreCompileDebug
+> Task :android:optimizeReleaseResources
+> Task :android:checkDebugAarMetadata
+> Task :android:processDebugNavigationResources
+> Task :android:compileDebugNavigationResources
+> Task :android:generateDebugResValues
+> Task :android:mapDebugSourceSetPaths
+> Task :android:generateDebugResources
+> Task :android:packageDebugResources
+> Task :android:createDebugCompatibleScreenManifests
+> Task :android:extractDeepLinksDebug
+> Task :android:parseDebugLocalResources
+> Task :android:processDebugMainManifest
+> Task :android:processDebugManifest
+> Task :android:mergeDebugResources
+> Task :android:mergeDebugShaders
+> Task :android:compileDebugShaders NO-SOURCE
+> Task :android:generateDebugAssets UP-TO-DATE
+> Task :android:mergeDebugAssets
+> Task :android:processDebugManifestForPackage
+> Task :android:compressDebugAssets
+> Task :android:processDebugJavaRes NO-SOURCE
+> Task :android:checkDebugDuplicateClasses
+> Task :android:desugarDebugFileDependencies
+> Task :android:processDebugResources
+> Task :android:mergeDebugJavaResource
+
+> Task :android:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :android:mergeLibDexDebug
+> Task :android:dexBuilderDebug
+> Task :android:mergeDebugJniLibFolders
+> Task :android:mergeDebugNativeLibs NO-SOURCE
+> Task :android:stripDebugDebugSymbols NO-SOURCE
+> Task :android:mergeProjectDexDebug
+> Task :android:validateSigningDebug
+> Task :android:writeDebugAppMetadata
+> Task :android:writeDebugSigningConfigVersions
+> Task :android:mergeExtDexDebug
+> Task :android:packageDebug
+> Task :android:createDebugApkListingFileRedirect
+> Task :android:assembleDebug
+> Task :android:minifyReleaseWithR8
+> Task :android:compileReleaseArtProfile
+> Task :android:packageRelease
+> Task :android:createReleaseApkListingFileRedirect
+> Task :android:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798732481483.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/QClich/QClich/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 56s
+73 actionable tasks: 73 executed

@@ -29,6 +29,7 @@
 <script src="moon.js"></script>
 <script src="icons.js"></script>
 <script src="core.js"></script>
-<script src="app.js"></script>
+<script>/* Chờ khung hiển thị có kích thước thật rồi mới dựng giao diện, nếu không thanh menu bị dồn lại */
+(function go() { if (innerWidth > 0) { var s = document.createElement("script"); s.src = "app.js"; document.body.appendChild(s); } else setTimeout(go, 16); })();</script>
 </body>
 </html>

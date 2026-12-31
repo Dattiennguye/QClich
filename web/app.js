@@ -759,7 +759,7 @@ document.body.classList.remove('ld');
 const it = $('#it'), hold = !!(N && N.adHold && N.adHold() === true); let adDone = null;
 /* Có quảng cáo: logo đứng yên cho tới khi quảng cáo đóng (hoặc không có), rồi màn mở chạy tiếp. */
 window.vigoAdDone = () => { if (adDone) { const f = adDone; adDone = null; f(); } };
-if (calm || document.hidden) { if (hold) { it.innerHTML = '<h2>VIGO Lịch</h2>'; adDone = () => it.remove(); N.adGo(); } else it.remove(); } else {
+if (calm || document.hidden) { if (hold) { it.style.background = 'var(--b1)'; it.innerHTML = '<h2>VIGO Lịch</h2>'; adDone = () => it.remove(); N.adGo(); } else it.remove(); } else {
   const l = Core.lunar(sel), to = $('#he').getBoundingClientRect(), ap = $('#app').getBoundingClientRect(), A = [], T = 880;
   const go = (e, k, delay, duration, easing) => { const a = e.animate(k, { delay, duration, easing, fill: 'both' }); A.push(a); return a; };
   it.innerHTML = `<hr><div class="iw"><div class="ha" style="animation:none"></div><div class="co"></div><div class="ds"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="101" fill="url(#sug)"/></svg><div class="im" style="will-change:transform"><div class="mpic" style="position:absolute;inset:0"></div><canvas class="mc"></canvas><div class="dk2" style="position:absolute;inset:0;border-radius:50%;background:#0a0d1d"></div></div></div></div><h2 aria-label="VIGO Lịch">${[...'VIGO Lịch'].map((c, i) => `<i><span class="${i > 4 ? 'li' : ''}">${c}</span></i>`).join('')}</h2>`;

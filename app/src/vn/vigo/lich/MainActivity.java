@@ -29,7 +29,10 @@ public final class MainActivity extends Activity {
         WebSettings o = web.getSettings(); o.setJavaScriptEnabled(true); o.setTextZoom(100); o.setAllowContentAccess(false); o.setBlockNetworkLoads(true);
         web.setWebViewClient(new WebViewClient() { @Override @SuppressWarnings("deprecation") public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; } });
         web.addJavascriptInterface(new Bridge(), "VigoLich");
-        Sms.listener = sent; setContentView(web); web.loadUrl("file:///android_asset/index.html");
+        Sms.listener = sent; setContentView(web);
+        web.addOnLayoutChangeListener(new View.OnLayoutChangeListener() { public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+            if (r - l <= 0 || b - t <= 0) return; web.removeOnLayoutChangeListener(this); web.post(new Runnable() { public void run() { web.loadUrl("file:///android_asset/index.html"); } }); // tải trang khi đã có kích thước
+        } });
     }
     /** Chọn tần số quét cao nhất (90, 120 Hz) ở cùng độ phân giải. */
     private void fastestDisplay() {

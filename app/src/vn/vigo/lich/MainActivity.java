@@ -55,7 +55,7 @@ public final class MainActivity extends Activity {
         if (Ads.ready()) Ads.show(this, new Runnable() { public void run() { } }); else Ads.init(this);
     }
     private void js(String code) { if (ready) web.evaluateJavascript(code, null); }
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.getBooleanExtra("add", false)) { if (ready) js("vigoAdd()"); else add = true; return; } String ev = i.getStringExtra("ev"); if (ev != null) { if (ready) js("vigoEvent(" + org.json.JSONObject.quote(ev) + ")"); else event = ev; return; } int j = i.getIntExtra("jd", 0); if (ready) js("vigoDay(" + j + ")"); else pending = j; }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.getBooleanExtra("add", false)) { if (ready) js("vigoAdd()"); else add = true; return; } String ev = i.getStringExtra("ev"); if (ev != null) { if (ready) js("vigoEvent(" + org.json.JSONObject.quote(ev) + ")"); else event = ev; return; } int j = i.getIntExtra("jd", 0); if (j == 0) return; /* mở lại bằng biểu tượng: giữ nguyên trang đang xem */ if (ready) js("vigoDay(" + j + ")"); else pending = j; }
     @Override protected void onResume() { super.onResume(); away = false; Ads.front = true; backAd(); web.onResume(); js("vigoWake()"); Alarms.later(getApplicationContext(), null); }
     @Override protected void onPause() { Ads.front = false; web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { if (Sms.listener == sent) Sms.listener = null; web.destroy(); super.onDestroy(); }

@@ -49,6 +49,10 @@ final class Store {
     static int theme(Context c) {
         JSONObject o = cfg(c); return o.optInt("mode", 0) == 1 && !o.optBoolean("keep", false) ? Palette.MOON : season(o) + (dark(c) ? 4 : 0);
     }
+    /** Sau mỗi lần cập nhật ứng dụng, giữ một bản sao dữ liệu của phiên bản trước để phòng hờ. */
+    static void upgraded(Context c) {
+        try { int v = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode; SharedPreferences p = prefs(c); if (p.getInt("ver", 0) == v) return; String j = p.getString("json", null); SharedPreferences.Editor e = p.edit().putInt("ver", v); if (j != null) e.putString("json_cu", j); e.commit(); } catch (Exception ignored) { }
+    }
     /** Âm thông báo: 4 trong trẻo (âm Dat chọn, mặc định), 1 pha lê, 2 đàn tranh, 3 chuông ngân, 0 âm mặc định của máy. */
     static int sound(Context c) { int s = cfg(c).optInt("snd", 4); return s < 0 || s > 4 ? 4 : s; }
     static int season(Context c) { return season(cfg(c)); }

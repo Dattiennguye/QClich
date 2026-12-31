@@ -11,7 +11,8 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 /* ---------- Lưu trữ ---------- */
 const DEF = { theme: 'light', auto: false, daily: true, dailyMin: 420, ram: true, holiday: true, pin: false, hap: true, sun: false, mode: 0, season: 0, bg: true, keep: false, view: 0, wtheme: 0, snd: 4 };
 let cfg = { ...DEF }, events = [];
-try { const s = JSON.parse((N ? N.load() : localStorage.getItem('vigo-lich-b')) || 'null'); if (s) { cfg = { ...DEF, ...s.cfg }; events = s.events || []; if (!cfg.v2) { cfg.auto = false; cfg.theme = 'light'; } } } catch (e) {}
+const use = t => { const s = JSON.parse(t || 'null'); if (s) { cfg = { ...DEF, ...s.cfg }; events = s.events || []; if (!cfg.v2) { cfg.auto = false; cfg.theme = 'light'; } } };
+try { use(N ? N.load() : localStorage.getItem('vigo-lich-b')); } catch (e) { try { if (N) use(N.backup()); } catch (e) {} } // dữ liệu hỏng thì lấy bản sao trước lần cập nhật
 const fresh = !cfg.v2; cfg.v2 = true;
 for (const e of events) if (!e.leads) e.leads = e.lead >= 0 ? [e.lead] : [];
 const save = () => { const s = JSON.stringify({ cfg, events }); try { N ? N.save(s) : localStorage.setItem('vigo-lich-b', s); } catch (e) {} };

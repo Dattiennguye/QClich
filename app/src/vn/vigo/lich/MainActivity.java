@@ -23,7 +23,7 @@ public final class MainActivity extends Activity {
         super.onCreate(s);
         fastestDisplay(); int k = Store.theme(this); bars(k >= 4, Palette.T[k][0], Palette.T[k][2]); getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Palette.T[k][1]));
         pending = s == null ? getIntent().getIntExtra("jd", 0) : 0; event = s == null ? getIntent().getStringExtra("ev") : null; if (event != null) pending = 0; add = s == null && getIntent().getBooleanExtra("add", false);
-        coldAd = s == null && Ads.ON && Store.prefs(this).contains("json"); if (Ads.ON) Ads.init(this); // lần cài đầu tiên chưa hiện quảng cáo
+        Store.upgraded(this); coldAd = s == null && Ads.ON && Store.prefs(this).contains("json"); if (Ads.ON) Ads.init(this); // lần cài đầu tiên chưa hiện quảng cáo
         web = new WebView(this); web.setBackgroundColor(0); web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setHapticFeedbackEnabled(true);
         web.setVerticalScrollBarEnabled(false); web.setHorizontalScrollBarEnabled(false);
         WebSettings o = web.getSettings(); o.setJavaScriptEnabled(true); o.setTextZoom(100); o.setAllowContentAccess(false); o.setBlockNetworkLoads(true);
@@ -118,6 +118,8 @@ public final class MainActivity extends Activity {
             Ads.await(MainActivity.this, Math.max(Ads.WAIT, 4000 - (android.os.SystemClock.elapsedRealtime() - born)), new Runnable() { public void run() { js("vigoAdDone()"); } });
         } }); }
         @JavascriptInterface public boolean wantAdd() { boolean a = add; add = false; return a; }
+        /** Dữ liệu trước lần cập nhật gần nhất, chỉ dùng khi dữ liệu hiện tại không đọc được. */
+        @JavascriptInterface public String backup() { return Store.prefs(MainActivity.this).getString("json_cu", ""); }
         @JavascriptInterface public String wantEvent() { String e = event; event = null; return e == null ? "" : e; }
         @JavascriptInterface public void call(final String n) { runOnUiThread(new Runnable() { public void run() {
             dial = n; if (checkSelfPermission("android.permission.CALL_PHONE") == PackageManager.PERMISSION_GRANTED) place(true); else requestPermissions(new String[]{"android.permission.CALL_PHONE"}, 2);

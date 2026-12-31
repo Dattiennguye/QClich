@@ -1,0 +1,12 @@
+{
+  "applicationId": "vn.vigo.lich.b",
+  "certSha256": "9997c686bfa241c3c82ccff4aa5f872be99503698508d78da76ffa5c820cb19e",
+  "prefs": "lich",
+  "releases": [
+    {"versionCode": 1, "versionName": "1.0", "date": "2026-12-29"},
+    {"versionCode": 2, "versionName": "1.1", "date": "2026-12-30"},
+    {"versionCode": 3, "versionName": "1.1.1", "date": "2026-12-30"},
+    {"versionCode": 4, "versionName": "1.1.2", "date": "2026-12-30"},
+    {"versionCode": 5, "versionName": "1.2", "date": "2026-12-31", "commit": "c0f996d"}
+  ]
+}

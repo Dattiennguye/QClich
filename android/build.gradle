@@ -1,7 +1,12 @@
 plugins { id 'com.android.application' }
 // Phiên bản lấy từ app/AndroidManifest.xml để hai cách đóng gói luôn khớp nhau
 def mf = file('../app/AndroidManifest.xml').getText('UTF-8')
+// Khóa ký cố định: đọc từ keystore.properties hoặc biến môi trường. Thiếu khóa thì xuất APK chưa ký, không bao giờ tạo khóa mới.
+def ks = new Properties(); def kf = rootProject.file('keystore.properties'); if (kf.exists()) kf.withInputStream { ks.load(it) }
+def khoa = { k -> System.getenv(k) ?: ks[k] }
+def coKhoa = khoa('KS_FILE') && rootProject.file(khoa('KS_FILE')).exists()
 android {
+    if (coKhoa) signingConfigs { phatHanh { storeFile rootProject.file(khoa('KS_FILE')); storePassword khoa('KS_PASS'); keyAlias khoa('KS_ALIAS'); keyPassword khoa('KS_PASS') } }
     namespace 'vn.vigo.lich'
     compileSdk 36
     defaultConfig {
@@ -14,7 +19,7 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     sourceSets { main { manifest.srcFile 'AndroidManifest.xml'; java.srcDirs = ['../app/src', 'src']; res.srcDirs = ['../app/res']; assets.srcDirs = ['../app/assets'] } }
     // Máy ảo tải rất chậm nên bản debug chờ lâu hơn để thử được quảng cáo; bản phát hành chờ 2,5 giây
-    buildTypes { debug { buildConfigField 'long', 'AD_WAIT', '25000L' }; release { buildConfigField 'long', 'AD_WAIT', '2500L'; minifyEnabled true; shrinkResources false; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.pro' } }
+    buildTypes { debug { buildConfigField 'long', 'AD_WAIT', '25000L' }; release { if (coKhoa) signingConfig signingConfigs.phatHanh; buildConfigField 'long', 'AD_WAIT', '2500L'; minifyEnabled true; shrinkResources false; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.pro' } }
     lint { checkReleaseBuilds false; abortOnError false }
 }
 dependencies { implementation 'com.google.android.gms:play-services-ads:25.6.0' }

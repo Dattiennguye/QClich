@@ -7,8 +7,9 @@ java -Djava.awt.headless=true -cp $O/shim vn.vigo.lich.Art $O/art 25; for x in 0
 aapt package -f -m -J $O/gen -M app/AndroidManifest.xml -S app/res -I $AJ
 javac -encoding UTF-8 --release 8 -Xlint:-options -cp $AJ -d $O/cls $(find app/src app/noads $O/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=26 --output=$O/classes.dex $O/cls
-aapt package -f -0 arsc --rename-manifest-package vn.vigo.lich.b -M app/AndroidManifest.xml -S app/res -A app/assets -I $AJ -F $O/u.apk; (cd $O && aapt add u.apk classes.dex >/dev/null)
+aapt package -f -0 arsc -0 ogg --rename-manifest-package vn.vigo.lich.b -M app/AndroidManifest.xml -S app/res -A app/assets -I $AJ -F $O/u.apk; (cd $O && aapt add u.apk classes.dex >/dev/null)
 zipalign -f -p 4 $O/u.apk $O/a.apk
-[ -f vigo-lich.keystore ] || keytool -genkeypair -keystore vigo-lich.keystore -storepass "$KS_PASS" -keypass "$KS_PASS" -alias vigo -keyalg RSA -keysize 2048 -validity 12000 -dname "CN=VIGO"
-apksigner sign --ks vigo-lich.keystore --ks-pass pass:"$KS_PASS" --min-sdk-version 26 --out VIGO-Lich-B.apk $O/a.apk
-apksigner verify --verbose --min-sdk-version 26 VIGO-Lich-B.apk | head -2; ls -la VIGO-Lich-B.apk
+# Chỉ là bản dựng nhanh để thử (không quảng cáo). Bản phát hành ký bằng tools/phat-hanh.py. Không bao giờ tự tạo khóa.
+[ -f keystore.properties ] || { echo "Chưa có keystore.properties, để APK chưa ký ở $O/a.apk"; exit 0; }
+. ./keystore.properties; export KS_PASS; apksigner sign --ks "$KS_FILE" --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --min-sdk-version 26 --out $O/thu.apk $O/a.apk
+apksigner verify --verbose --min-sdk-version 26 $O/thu.apk | head -2; ls -la $O/thu.apk

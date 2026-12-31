@@ -24,3 +24,12 @@ Phông chữ Inter theo giấy phép SIL OFL 1.1.
 Mỗi lần đẩy lên nhánh `main`, GitHub Actions đóng gói APK chưa ký và chạy thử trên Android ảo, kết quả nằm ở nhánh `apk`. Khóa ký không nằm trong repo.
 
 Mã AdMob nằm trong `gradle.properties`, hiện là mã thử của Google.
+
+## Phát hành bản mới (cài đè, không gỡ bản cũ)
+1. `python3 tools/phat-hanh.py tang 1.3` tăng `versionCode` thêm 1 và đặt `versionName`.
+2. Đẩy lên `main`. GitHub soát tên gói, phiên bản, nơi lưu dữ liệu, rồi thử cập nhật đè từ bản đã phát hành gần nhất trên Android ảo.
+3. `python3 tools/phat-hanh.py ky android-release-unsigned.apk VIGO-Lich-B.apk` ký bằng khóa cố định, kiểm tra chữ ký và ghi vào `phat-hanh.json`.
+
+Không đổi `applicationId`, tên vùng dữ liệu `lich` và khóa ký. Mất khóa là không cập nhật được cho người dùng cũ nữa, hãy sao lưu file `.keystore` ở ít nhất hai nơi. Công cụ không tự tạo khóa mới; thiếu khóa thì dừng.
+
+Muốn GitHub tự ký thì đặt `KS_FILE`, `KS_PASS`, `KS_ALIAS` làm biến môi trường lấy từ Secrets.

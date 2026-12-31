@@ -10,6 +10,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Soát phiên bản, tên gói, nơi lưu dữ liệu
+        run: python3 tools/phat-hanh.py kiem-tra
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -19,6 +22,10 @@ jobs:
           mkdir -p kt
           set -o pipefail
           gradle --no-daemon :android:assembleRelease :android:assembleDebug 2>&1 | tee kt/gradle.txt
+      - name: Đóng gói bản đã phát hành gần nhất để thử cập nhật đè
+        run: |
+          C=$(python3 -c "import json;print([r['commit'] for r in json.load(open('phat-hanh.json'))['releases'] if r.get('commit') and r['versionCode'] < int(__import__('re').search(r'versionCode=.(\\d+)',open('app/AndroidManifest.xml').read())[1])][-1])")
+          git worktree add /tmp/cu "$C" && gradle --no-daemon -q -p /tmp/cu :android:assembleRelease
       - name: Bật tăng tốc máy ảo
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

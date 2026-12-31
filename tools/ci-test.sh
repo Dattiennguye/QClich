@@ -56,6 +56,6 @@ else:
     e("(()=>{const m=document.querySelector('#bm');m.value='Kinh moi {tên} an gio ong A';m.oninput();m.onchange()})()"); c('#bs'); time.sleep(int(sys.argv[2])); print('kết quả:',e("[...document.querySelectorAll('#bl .gs')].map(x=>x.textContent).join(', ')"),'|',e("document.querySelector('#bs').textContent"))
 X
 echo "== nhắn tin hàng loạt" >> $K; python3 /tmp/sms.py 1 >> $K 2>&1; shot 5-bi-chan
-adb shell pm clear-permission-flags $P android.permission.SEND_SMS user-set user-fixed; adb shell input keyevent HOME; sleep 2; adb shell pm grant $P android.permission.SEND_SMS; echo "tiến trình: $(adb shell pidof $P)" >> $K; adb shell am start -n $A >/dev/null; sleep 6; shot 6-co-quyen; adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d "\r")
+adb shell pm clear-permission-flags $P android.permission.SEND_SMS user-set user-fixed; adb shell input keyevent HOME; sleep 2; adb shell pm grant $P android.permission.SEND_SMS; echo "tiến trình: $(adb shell pidof $P)" >> $K; adb shell am start -n $A >/dev/null; sleep 20; shot 6-co-quyen; echo "tiến trình sau: $(adb shell pidof $P)" >> $K; adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d "\r")
 python3 /tmp/sms.py 2 15 >> $K 2>&1; shot 7-da-gui; echo "hộp tin đã gửi của máy:" >> $K; adb shell content query --uri content://sms --projection address:body:type >> $K 2>&1
 adb logcat -d | grep -E "AndroidRuntime.*(FATAL|Exception|Error)|FATAL" | tail -20 > kt/log.txt; cat $K; exit 0

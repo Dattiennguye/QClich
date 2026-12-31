@@ -569,9 +569,10 @@ function smsHelp(e) {
   sheet(`<h2>Mở quyền gửi tin nhắn</h2><p class="nt" style="padding-top:0">Android chặn quyền SMS với ứng dụng cài từ file APK để bảo vệ bạn. Chỉ bạn mở được, và chỉ cần làm một lần.</p>
   <ol class="ol"><li>Bấm "Mở Thông tin ứng dụng" ở dưới.</li><li>Bấm dấu ba chấm ở góc trên bên phải, chọn "Cho phép chế độ cài đặt bị hạn chế", rồi xác nhận bằng vân tay hoặc mã khóa máy. Một số máy Xiaomi để mục này ở cuối trang.</li><li>Vào Quyền, chọn SMS, chọn Cho phép.</li><li>Quay lại đây, ứng dụng tự nhận ra.</li></ol>
   <button class="bt go" id="h1" style="width:100%;margin-top:14px">Mở Thông tin ứng dụng</button><button class="bt" id="h2" style="width:100%;margin-top:14px">Hỏi lại quyền SMS</button>
-  <p class="nt">Không thấy mục ở bước 2? Bấm "Hỏi lại quyền SMS" một lần cho máy hiện thông báo chặn, rồi mở lại Thông tin ứng dụng. Nếu không muốn cấp quyền, quay lại và chọn "Gửi lần lượt qua Tin nhắn".</p>`, () => { helping = e.id; shBack = () => bulkSheet(e); $('#h1').onclick = () => N.openSettings(); $('#h2').onclick = () => N.askSms(); });
+  <p class="nt">Không thấy mục ở bước 2? Bấm "Hỏi lại quyền SMS" một lần cho máy hiện thông báo chặn, rồi mở lại Thông tin ứng dụng. Nếu không muốn cấp quyền, quay lại và chọn "Gửi lần lượt qua Tin nhắn".</p>`, () => { helping = e.id; cfg.help = [e.id, Date.now()]; save(); shBack = () => bulkSheet(e); $('#h1').onclick = () => N.openSettings(); $('#h2').onclick = () => N.askSms(); });
 }
-const smsWake = () => { if (!helping || !$('#h1') || !sheetOn) return; const e = byId(helping); if (!e || N.canSms() !== true) return; helping = null; bulkSheet(e); toast('Đã có quyền, bấm Gửi để gửi hàng loạt'); };
+const smsWake = () => { if (!helping || !$('#h1') || !sheetOn) return; const e = byId(helping); if (!e || N.canSms() !== true) return; backToBulk(e); };
+const backToBulk = e => { helping = null; delete cfg.help; save(); bulkSheet(e); toast('Đã có quyền, bấm Gửi để gửi hàng loạt'); };
 window.vigoSms = ok => { if (ok) smsWake(); else toast('Máy vẫn đang chặn, hãy làm theo các bước trên'); };
 /* Không cần quyền: mở ứng dụng Tin nhắn với từng người, tin đã soạn sẵn */
 function oneByOne(e, A, txt) {
@@ -807,5 +808,5 @@ if (calm || document.hidden) { if (hold) { it.style.background = 'var(--b1)'; it
   if (hold) setTimeout(() => { const P = A.filter(a => a.playState === 'running'); P.forEach(a => { a.pause(); a.currentTime = Math.min(a.currentTime, T); }); adDone = () => P.forEach(a => a.play()); N.adGo(); }, T);
 }
 if (N && !cfg.asked) setTimeout(() => { cfg.asked = true; save(); if (!N.canNotify()) N.askNotify(); }, 2400);
-if (N && N.ready) { const j = N.ready(); if (j) vigoDay(j); if (N.wantAdd()) setTimeout(vigoAdd, 300); const q = N.wantEvent(); if (q) setTimeout(() => vigoEvent(q), 300); }
+if (N && N.ready) { const j = N.ready(); if (j) vigoDay(j); if (N.wantAdd()) setTimeout(vigoAdd, 300); const hp = cfg.help; if (hp && Date.now() - hp[1] < 18e5 && N.canSms() === true && byId(hp[0])) setTimeout(() => { vigoEvent(hp[0]); backToBulk(byId(hp[0])); }, 300); /* Android đã tắt ứng dụng trong lúc mở quyền */ const q = N.wantEvent(); if (q) setTimeout(() => vigoEvent(q), 300); }
 }

@@ -1,0 +1,3 @@
+package android.graphics; import java.awt.font.*; public class Paint { public static final int ANTI_ALIAS_FLAG=1; public enum Style{FILL,STROKE} public enum Cap{ROUND} public Shader s; public int c; public Style st=Style.FILL; public float sw=1,ts=12; public Typeface f; public Paint(int x){}
+ public void setFilterBitmap(boolean b){} public void setShader(Shader x){s=x;} public void setStyle(Style x){st=x;} public void setColor(int x){c=x;} public void setStrokeWidth(float x){sw=x;} public void setStrokeCap(Cap x){} public void setTypeface(Typeface x){f=x;} public void setTextSize(float x){ts=x;}
+ java.awt.Font font(){return f.f.deriveFont(ts);} public float measureText(String t){return (float)font().getStringBounds(t,new FontRenderContext(null,true,true)).getWidth();} }

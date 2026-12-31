@@ -1,0 +1,2 @@
+package android.graphics; import java.awt.geom.*; public class Path { public enum Direction{CW} public Path2D.Float g=new Path2D.Float(); public void moveTo(float x,float y){g.moveTo(x,y);} public void lineTo(float x,float y){g.lineTo(x,y);} public void close(){g.closePath();}
+ public void arcTo(RectF r,float s,float w){g.append(new Arc2D.Float(r.left,r.top,r.width(),r.height(),-s,-w,Arc2D.OPEN),true);} public void addRoundRect(RectF r,float a,float b,Direction d){g.append(new RoundRectangle2D.Float(r.left,r.top,r.width(),r.height(),a*2,b*2),false);} }

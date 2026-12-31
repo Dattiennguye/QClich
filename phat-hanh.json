@@ -8,6 +8,7 @@
     {"versionCode": 3, "versionName": "1.1.1", "date": "2026-12-30"},
     {"versionCode": 4, "versionName": "1.1.2", "date": "2026-12-30"},
     {"versionCode": 5, "versionName": "1.2", "date": "2026-12-31", "commit": "c0f996d"},
-    {"versionCode": 6, "versionName": "1.2.1", "date": "2026-12-31", "commit": "8d6a650", "apkSha256": "531eae5e3055b18809f58bba7b76153c37819c64c962a338a76381917255c480"}
+    {"versionCode": 6, "versionName": "1.2.1", "date": "2026-12-31", "commit": "8d6a650", "apkSha256": "531eae5e3055b18809f58bba7b76153c37819c64c962a338a76381917255c480"},
+    {"versionCode": 7, "versionName": "1.2.2", "date": "2026-12-31", "commit": "7fcaee3", "apkSha256": "4ad02875dfcb6a532445f294063f9f1eaa595e674b48b61fa39944c5a4c750ab"}
   ]
 }
